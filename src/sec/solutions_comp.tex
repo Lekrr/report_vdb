@@ -1,2 +1,113 @@
 \section{Сравнительный обзор существующих решений}
-\label{sec:SolutionsComparison}
+\label{sec:Solutions}
+
+\newcommand{\Milvus}{Milvus~\cite{Milvus}\xspace}
+\newcommand{\pgvector}{pgvector~\cite{pgvector}\xspace}
+\newcommand{\Vespa}{Vespa~\cite{Vespa}\xspace}
+\newcommand{\Chroma}{Chroma~\cite{Chroma}\xspace}
+\newcommand{\ClickHouse}{ClickHouse~\cite{ClickHouse}\xspace}
+
+Векторные базы данных делятся на native-системы, изначально проектируемые для управления векторами, и extended-системы, добавляющие векторный поиск к уже существующей СУБД. Среди native-систем выделяют системы ориентированные преимущественно на векторные нагрузки (mostly vector) и на смешанные нагрузки (mostly mixed). Extended-системы делят на расширения NoSQL и реляционных СУБД. В этом контексте \Milvus, \pgvector, \Vespa и \Chroma занимают разные ниши и демонстрируют разные компромиссы между производительностью, функциональностью и сложностью интеграции.
+
+\subsection{Критерии сравнения}
+\label{sec:Solutions:Criterias}
+
+Для сравнения существующих решений используются следующие признаки:
+\begin{itemize}
+    \item Поддерживаемые виды векторных запросов (точные поиск ближайщих соседей, приближенные поиск ближайщих соседей);
+    \item Наличие запрсов с предикатов, многовекторных и пакетных запрсов;
+    \item Типы индексов;
+    \item Наличие оптимизации запросов;
+    \item Поодерживаемые функции расстояния;
+    \item Результаты открытых бенчмарков.
+\end{itemize}
+
+\subsection{Milvus}
+\label{sev:Solutions:Milvus}
+
+\Milvus являтеся native-системой, ориентированной на смешанную нагрузку. Это одна из наиболее функционально полных систем: она поддерживает точный и приближённый поиск, диапазонные, предикатные, многовекторные и пакетные запросы, а также табличные и графовые индексы. Для предикатных запросов используется оптимизатор, основанный на стоимости. Среди функций расстояния \Milvus поддерживает скалярное произведение, косинусовое сходство, расстояния Хэммнига, расстояние Жаккарда, Евклидово расстояние и структурное сходство.
+
+В бенчмарках VectorDBBench \cite{ComprehensiveSurvey} \Milvus показывает высокий QPS (количесво запросов обрабатываемых за секунду) и хорошую нагрузочную способность,  что делает его одним из базовых кондитатом для крупномасштабных векторных приложений. Недостатком данной системы является большая сложность по сравнению с узкоспециализированными (mostly vector) системами и необходимость настройки индексов и параметров под конкретную нагрузку.
+
+\subsection{pgvector}
+\label{sec:Solutions:pgvector}
+
+\pgvector --- расшиерние PostgreSQL, относящееся к extended-системам над реляционной СУБД. Он добавляет векторный тип данных, функции расстояния и индексные методы; при отсутствии индекса возможен точный перебор. Векторные запросы формулируются на SQL, а выбор плана выполняется оптимизатором PostgreSQL. За счёт этого pgvector наследует репликацию, отказоустойчивость, управление доступом и конкурентным доступом PostgreSQL.
+
+\pgvector поддерживает точный и приближённый поиск, диапазонные и предикатные запросы, а также многовекторные запросы. Среди функций расстояния доступны скалярное произведение, косинусовое сходство, Манхэттенское расстояние, расстояния Хэммнига, расстояние Жаккарда, и Евклидово расстояние. Главное преимущество pgvector --- возможность выполнять векторный поиск без введения новой СУБД в инфраструктуру. Но эта сисема уступает native-системам,  особенно при больших объёмах и сложных предикатных сценариях.
+
+\subsection{Vespa}
+\label{sec:Solutions:Vespa}
+
+\Vespa --- extended-система над NoSQL хранилещем данных. Эта система использует SQL-подобный язык запросов. Векторные поиск реализован с помощью собственный HNSW-индекс и используется оптимизатор на основе правил для запросов с предикатами. \Vespa поддерживает точный и приближённый поиск, диапазонные, предикатные и многовекторные запросы. Из функция расстояния эта система поддерживает скалярное произведение, косинусовое сходство, расстояние Хэмминга и Евклидово расстояние.
+
+\Vespa близка к native-системам по простоте модели хранения данных, но сохраняет распределённую архитектуру и общие возможности NoSQL-платформы. Это делает её подходящей для сложных поисковых и аналитических нагрузок, где векторный поиск сочетается с текстовыми и oтрибутивными запросами.
+
+\subsection{Chroma}
+\label{sec:Solutions:Chroma}
+
+\Chroma --- native-система, ориентированная преимущественно на векторные нагрузки (mostly vector). Это система орентированная на работу с эмбеддингами и экспериментирование с моделями и метриками сходства. \Chroma поддерживает приближённый поиск и предикатные запросы, использует графовый индекс. Эта система использует скалярное произведение, ко
+
+Главное преимущество этой системы --- простота и удобство для прототипирования, встраивания в приложения и работы с эмбеддингами, но она имеет сравнительно небольщой набор возможносткй запросов. \Chroma не претендует на полноценное управление смешанными нагрузками и сложные предикатные сценарии.
+
+\subsection{ClickHouse}
+\label{sec:Solutions:ClickHouse}
+
+\ClickHouse --- extended-система над реляционной СУБД. Система поддерживает точный, приближенный и диапазонный поиск. Для векторного поиска доступна графовые индексы и индексы на основе деревьев. \ClickHouse поддерживает запросы с предикатами и обладает оптимизаторомом запросов.  функций расстояния ClickHouse поддерживает скалярное произведение, косинусное сходство и евклидово расстояние.
+
+Главным преимуществом \ClickHouse является ее архитектура: асинхронный механизм слияния обеспечивает высокую скорость загрузки данных, а хранение по столбцам --- эффективность при аналитических нагрузках. Но эта система не избегает недостатков extended-систем и её векторные возможности уступают по гибкости специализированным решениям.
+
+% \subsection{Сопоставительный анализ}
+% \label{sec:Solutions:Comparison}
+
+\begin{table}[htbp]
+    \centering
+    \small % Уменьшаем шрифт всей таблицы
+    \renewcommand{\arraystretch}{1.2}
+    \setlength{\tabcolsep}{3pt} % Уменьшаем отступы между колонками
+    
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.4cm} c c *{10}{>{\centering\arraybackslash}X}}
+        \toprule
+        \multirow{2}{*}{\textbf{Название}} & \multirow{2}{*}{\textbf{Тип}} & \multirow{2}{*}{\textbf{Подтип}} & \multicolumn{3}{c}{\makecell{\textbf{Векторные}\\\textbf{запросы}}} & \multicolumn{3}{c}{\makecell{\textbf{Типы}\\\textbf{запросов}}} & \multicolumn{4}{c}{\makecell{\textbf{Векторные}\\\textbf{индексы}}} \\
+        \cmidrule(lr){4-6} \cmidrule(lr){7-9} \cmidrule(lr){10-13}
+        & & & Ex & Ap & Rng & Pr & Mul & Bat & Tab & Tr & Gr & Opt \\
+        \midrule
+        \Chroma     & Nat & Vec   & \xmark & \cmark & \xmark & \cmark & \xmark & \xmark & \xmark & \xmark & \cmark & U \\
+        \Milvus     & Nat & Mix   & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \xmark & \cmark & \cmark \\
+        \pgvector   & Ext & Rel   & \cmark & \cmark & \cmark & \cmark & \cmark & \xmark & \cmark & \xmark & \cmark & \cmark \\
+        \Vespa      & Ext & NoSQL & \cmark & \cmark & \cmark & \cmark & \cmark & \xmark & \xmark & \xmark & \cmark & \cmark \\
+        \ClickHouse & Ext & Rel   & \cmark & \cmark & \cmark & \cmark & \xmark & \xmark & \xmark & \cmark & \cmark & \cmark \\
+        \bottomrule
+        \multicolumn{13}{@{}p{\linewidth}@{}}{\footnotesize
+        Сокращения: \textit{Ex.} точный NNS, \textit{Ap.} приближенные NNS, \textit{Rng.} диапазонный, \textit{Pr.} предикатный, \textit{Mul.} многовекторный, \textit{Bat.} пакетный, \textit{Tab.} табличный, \textit{Tr.} на основе деревьев, \textit{Gr.} на основе графов, \textit{Opt.} оптимизатор запросов, \textit{Nat.} native-система, \textit{Ext.} extended-система, \textit{Vec.} mostly vector, \textit{Rel.} relational, $U$ неизвестно.} \\
+    \end{tabularx}
+    \caption{Сравнение Milvus, pgvector, Vespa и Chroma.}
+    \label{tab:vdb_comparison}
+\end{table}
+
+\begin{table}[htbp]
+    \centering
+    \renewcommand{\arraystretch}{1.2} % Slightly increase row height
+    \setlength{\tabcolsep}{5pt} % Adjust column spacing
+
+    \begin{tabularx}{\textwidth}{l *{5}{>{\centering\arraybackslash}X}}
+        \toprule
+        \textbf{Функция расстояния} & \textbf{Milvus} & \textbf{pgvector} & \textbf{Vespa} & \textbf{Chroma} & \textbf{ClickHouse} \\
+        \midrule
+        Скалярное произведение   & \cmark & \cmark & \cmark & \cmark & \cmark \\
+        Косинусовое сходство     & \cmark & \cmark & \cmark & \cmark & \cmark \\
+        Манхэттенское расстояние & \xmark & \cmark & \xmark & \xmark & \xmark \\
+        Расстояние Хэмминга      & \cmark & \cmark & \cmark & \xmark & \xmark \\
+        Расстояние Жаккара       & \cmark & \cmark & \xmark & \xmark & \xmark \\
+        Евклидово расстояние     & \cmark & \cmark & \cmark & \cmark & \cmark \\
+        Структурное сходство     & \cmark & \xmark & \xmark & \xmark & \xmark \\
+        \bottomrule
+        \multicolumn{6}{p{\dimexpr\textwidth-2\tabcolsep\relax}}{\footnotesize
+        Обозначения: \cmark\ --- поддерживается, \xmark\ --- не поддерживается.} \\
+    \end{tabularx}
+
+    \caption{Поддерживаемые функции расстояния.}
+    \label{tab:distance-functions}
+\end{table}
+
+
