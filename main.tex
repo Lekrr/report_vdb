@@ -6,23 +6,19 @@
     \setcounter{page}{2}  % Титульный лист включается в нумерацию, но не нумеруется
 
     \renewcommand\contentsname{Оглавление}
-    \tableofcontents
+    \begin{spacing}{0.9}
+        \tableofcontents
+    \end{spacing}
     \newpage
 
     \onehalfspacing  % полуторный интервал
 
     \input{src/sec/introduction.tex}
-    
     \input{src/sec/vector_data.tex}
-
     \input{src/sec/vdb.tex}
-
     \input{src/sec/traditional_comp.tex}
-
     \input{src/sec/solutions_comp.tex}
-
     \input{src/sec/usage.tex}
-
     \input{src/sec/conclusion.tex}
 
     \newpage
